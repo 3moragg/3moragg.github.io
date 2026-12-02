@@ -821,7 +821,11 @@ body .name-gradient {
 }
 
 .tech-group-web {
-    grid-column: 1 / -1;
+    grid-column: span 4;
+}
+
+.tech-group-shell {
+    grid-column: span 3;
 }
 
 .tech-group-systems,
@@ -3119,7 +3123,8 @@ html.lyrics-fs-open {
     }
 
     .tech-group,
-    .tech-group-web {
+    .tech-group-web,
+    .tech-group-shell {
         grid-column: 1 / -1;
     }
 
