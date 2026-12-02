@@ -1,13 +1,18 @@
-# 3mora
+# 3mora's Personal Website
 
-Personal page with live Discord presence (via Lanyard).
+A personal profile website built with HTML, CSS and JavaScript.
 
-## Setup
-1. Join the Lanyard Discord server: https://discord.gg/lanyard
-2. Publish this folder with GitHub Pages.
+## Features
+- Live Discord presence (status and activities)
+- Spotify now playing, with synced lyrics and listen along
+- Theme editor to customize colors, shapes and icons
+- Games section
+- Skills section (languages, web, shell, systems and tools)
+- Social links (Discord, Instagram, GitHub)
+- Responsive design for desktop and mobile
 
-## Game images
-Game icons are local files in `Photos/` (Minecraft, Fortnite, Free Fire, Valorant). To change one, replace its image and keep the same file name.
+## Live site
+https://3moragg.github.io/
 
 ## Credits
 - Based on the website by [il1ll (coder.gg)](https://github.com/il1ll)
