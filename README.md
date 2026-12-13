@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://discord.com/users/879299656708915250">
-    <img src="https://lanyard.cnrad.dev/api/879299656708915250?theme=dark&bg=000000&borderRadius=30px&idleMessage=offline" alt="Discord presence">
+    <img src="https://lanyard.cnrad.dev/api/879299656708915250?theme=dark&bg=000000&borderRadius=30px&idleMessage=3mora" alt="Discord presence">
   </a>
 </p>
 
@@ -20,7 +20,13 @@
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
 </p>
 
-## Features
+## discord activity
+
+**by :**  
+- [a.m.i00](https://discord.com/users/879299656708915250) (me)
+- [coder.gg](https://discord.com/users/1099039269391171765) (my best friend)
+
+## Features :
 
 - Live Discord presence (status and activities)
 - Spotify now playing, synced lyrics and listen along
@@ -38,7 +44,7 @@
   <img src="Photos/RocketLeague.png" width="64" alt="Rocket League">
 </p>
 
-## Skills
+## Skills :
 
 <p>
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" width="48" alt="JavaScript">
@@ -54,12 +60,18 @@
   <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg" width="48" alt="VS Code">
 </p>
 
+## contact info
+
+- **Discord:** [@a.m.i00](https://discord.com/users/879299656708915250)  
+- **instagram:** [@_m8pa](https://www.instagram.com/_m8pa)  
+- **TikTok:** [@_m8pa](https://tiktok.com/@_m8pa)
+
 ## Credits
 
 - Based on the website by [il1ll (coder.gg)](https://github.com/il1ll)
 - Lyrics rendering and animation are based on [Spicy Lyrics](https://github.com/Spikerko/spicy-lyrics) by Spikerko (AGPL-3.0)
 - Spring physics ported from [spr](https://github.com/Fraktality/spr) by Fraktality (MIT)
 
-## Links
-
-[Discord](https://discord.com/users/879299656708915250) &bull; [Instagram](https://www.instagram.com/_m8pa) &bull; [GitHub](https://github.com/3moragg)
+**special thanks :**
+- Lyrics rendering and animation are based on [Spicy Lyrics](https://github.com/Spikerko/spicy-lyrics) by Spikerko (AGPL-3.0)
+- Spring physics ported from [spr](https://github.com/Fraktality/spr) by Fraktality (MIT)
