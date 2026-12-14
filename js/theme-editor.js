@@ -110,9 +110,8 @@ function initializeThemeEditor() {
 
     function positionEditor() {
         const rect = avatarWrap.getBoundingClientRect();
-        const editorRect = editor.getBoundingClientRect();
-        editor.style.setProperty('--te-x', `${rect.left + rect.width / 2 - editorRect.left}px`);
-        editor.style.setProperty('--te-y', `${rect.top + rect.height / 2 - editorRect.top}px`);
+        editor.style.setProperty('--te-x', `${rect.left + rect.width / 2 - editor.offsetLeft}px`);
+        editor.style.setProperty('--te-y', `${rect.top + rect.height / 2 - editor.offsetTop}px`);
     }
 
     function showSnackbar(message) {

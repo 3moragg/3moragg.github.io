@@ -46,6 +46,9 @@ function initializeConnection() {
 async function handleEvent(message) {
     if (['INIT_STATE', 'PRESENCE_UPDATE'].includes(message.t)) {
         const userData = message.d;
+        window.discordProfileState = window.discordProfileState || {};
+        window.discordProfileState.presence = userData;
+        window.dispatchEvent(new Event('discordprofilechange'));
         await updateProfile(userData);
         updateNameplateBackground(userData);
         updateTagInfo(userData);

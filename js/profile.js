@@ -10,6 +10,44 @@ const IconPaths = {
     vr: "M8.46 8.64a1 1 0 0 1 1 1c0 .44-.3.8-.72.92l-.11.07c-.08.06-.2.19-.2.41a.99.99 0 0 1-.98.86h-.06a1 1 0 0 1-.94-1.05l.02-.32c.05-1.06.92-1.9 1.99-1.9ZM15.55 5a5.5 5.5 0 0 1 5.15 3.67h.3a2 2 0 0 1 2 2v3.18a2 2 0 0 1-2 1.99h-.2A4.54 4.54 0 0 1 16.55 19a4.45 4.45 0 0 1-3.6-1.83 1.2 1.2 0 0 0-1.9 0 4.44 4.44 0 0 1-3.9 1.82 4.54 4.54 0 0 1-3.94-3.15H3a2 2 0 0 1-2-2v-3.18c0-1.1.9-1.99 2-1.99h.3A5.5 5.5 0 0 1 8.46 5h7.09Zm-7.1 2C6.6 7 5.06 8.5 4.97 10.41l-.02.66v3.18c0 1.43 1.05 2.66 2.34 2.74.85.06 1.63-.32 2.14-1.01a3.2 3.2 0 0 1 2.57-1.3c1 0 1.97.48 2.57 1.3.5.69 1.3 1.08 2.14 1.01 1.3-.08 2.34-1.31 2.34-2.74l-.02-3.84a3.54 3.54 0 0 0-3.49-3.43H8.45Z", 
 };
 
+const DiscordNameFonts = {
+    1: { family: 'Bangers', weight: 400 },
+    2: { family: 'BioRhyme', weight: 700 },
+    3: { family: 'Cherry Bomb One', weight: 400 },
+    4: { family: 'Chicle', weight: 400 },
+    6: { family: 'MuseoModerno', weight: 500 },
+    8: { family: 'Pixelify Sans', weight: 400 },
+    12: { family: 'Zilla Slab', weight: 600 },
+    13: { family: 'Playpen Sans', weight: 700 },
+    14: { family: 'Orbitron', weight: 700 },
+    15: { family: 'New Rocker', weight: 400 },
+    16: { family: 'Kalam', weight: 700 },
+};
+let currentNameFontId = null;
+
+function updateNameFont(styles) {
+    const fontId = styles && Number.isFinite(styles.font_id) ? styles.font_id : null;
+    if (fontId === currentNameFontId) return;
+    currentNameFontId = fontId;
+    const root = document.documentElement.style;
+    const font = DiscordNameFonts[fontId];
+    if (!font) {
+        root.removeProperty('--app-typeface-name');
+        root.removeProperty('--app-name-weight');
+        return;
+    }
+    const linkId = `discord-name-font-${fontId}`;
+    if (!document.getElementById(linkId)) {
+        const link = document.createElement('link');
+        link.id = linkId;
+        link.rel = 'stylesheet';
+        link.href = `https://fonts.googleapis.com/css2?family=${font.family.replace(/ /g, '+')}:wght@${font.weight}&display=swap`;
+        document.head.appendChild(link);
+    }
+    root.setProperty('--app-typeface-name', `'${font.family}', var(--md-ref-typeface-plain)`);
+    root.setProperty('--app-name-weight', String(font.weight));
+}
+
 let currentStatus = '';
 let lastCustomStatus = null;
 
@@ -17,10 +55,14 @@ async function fetchDcdnData() {
     try {
         const response = await fetch(DcdnUrl);
         const data = await response.json();
+        window.discordProfileState = window.discordProfileState || {};
+        window.discordProfileState.dcdn = data;
+        window.dispatchEvent(new Event('discordprofilechange'));
         if (data.user) {
             updateBanner(data.user);
             updateBadges(data.badges);
             updateNameGradient(data.user);
+            updateNameFont(data.user.display_name_styles);
         }
     } catch (error) {
         console.error('Failed to fetch DCDN data:', error);
@@ -68,35 +110,160 @@ function updateBadges(badges) {
     }
 }
 
+const NAME_EFFECTS = { SOLID: 1, GRADIENT: 2, NEON: 3, TOON: 4, POP: 5, GLOW: 6, PRISM: 7, GUMMY: 8 };
+const NAME_FX_CLASSES = { 3: 'name-neon', 4: 'name-toon', 5: 'name-pop' };
+
+function hexToHsl(hex) {
+    const value = parseInt(hex.slice(1), 16);
+    const r = ((value >> 16) & 255) / 255;
+    const g = ((value >> 8) & 255) / 255;
+    const b = (value & 255) / 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    if (max === min) return [0, 0, l];
+    const d = max - min;
+    const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    let h;
+    if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    return [h * 60, s, l];
+}
+
+function hslToHex(h, s, l) {
+    const a = s * Math.min(l, 1 - l);
+    const channel = (n) => {
+        const k = (n + h / 30) % 12;
+        const value = l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+        return Math.round(value * 255).toString(16).padStart(2, '0');
+    };
+    return `#${channel(0)}${channel(8)}${channel(4)}`;
+}
+
+function nameEffectPalette(main) {
+    const [h, s, l] = hexToHsl(main);
+    return {
+        main,
+        light1: hslToHex(h, s, Math.min(1, 1.2 * l)),
+        light2: hslToHex(h, s, Math.min(1, 1.6 * l)),
+        dark1: hslToHex(h, s, Math.max(0, 0.6 * l)),
+        dark2: hslToHex(h, s, Math.max(0, 0.2 * l)),
+        toonStroke: hslToHex(h, s, Math.max(0.12, 0.4 * l)),
+        neonStroke: hslToHex(h, Math.min(1, 1.2 * s), Math.min(0.6, l + 0.1))
+    };
+}
+const NAME_EFFECT_MODES = { 'coder-name': 'hover', displayName: 'loop', 'nav-name': 'loop' };
+let currentNameStyle = { effect: 0, colors: [] };
+
+function finishNameAnimation(element) {
+    const animations = element.getAnimations({ subtree: true });
+    if (!animations.length) {
+        element.classList.remove('name-effect-active');
+        return;
+    }
+    element.dataset.nameFinishing = 'true';
+    animations.forEach((animation) => {
+        const timing = animation.effect.getComputedTiming();
+        animation.effect.updateTiming({ iterations: (timing.currentIteration || 0) + 1 });
+    });
+    Promise.all(animations.map((animation) => animation.finished.catch(() => {}))).then(() => {
+        if (element.dataset.nameFinishing !== 'true') return;
+        delete element.dataset.nameFinishing;
+        element.classList.remove('name-effect-active');
+    });
+}
+
+function attachNameHover(element) {
+    if (element.dataset.nameHover) return;
+    element.dataset.nameHover = 'true';
+    element.addEventListener('mouseenter', () => {
+        if (element.dataset.nameFinishing === 'true') {
+            delete element.dataset.nameFinishing;
+            element.getAnimations({ subtree: true }).forEach((animation) => animation.effect.updateTiming({ iterations: Infinity }));
+        }
+        element.classList.add('name-effect-active');
+    });
+    element.addEventListener('mouseleave', () => {
+        if (element.classList.contains('name-effect-active')) finishNameAnimation(element);
+    });
+}
+
+function applyNameEffect(element, name, mode) {
+    if (!element) return;
+    const { effect, colors } = currentNameStyle;
+    element.classList.remove('name-gradient', 'name-prism', 'name-gummy', 'name-solid', 'name-effect-hover');
+    element.style.removeProperty('--name-solid');
+    element.removeAttribute('aria-label');
+    element.textContent = name;
+    if (!colors.length) return;
+    if (mode === 'hover') {
+        element.classList.add('name-effect-hover');
+        attachNameHover(element);
+    }
+    if (effect === NAME_EFFECTS.GUMMY) {
+        let letterIndex = 0;
+        element.textContent = '';
+        element.setAttribute('aria-label', name);
+        Array.from(name).forEach((character) => {
+            const span = document.createElement('span');
+            span.textContent = character;
+            span.setAttribute('aria-hidden', 'true');
+            if (character.trim()) {
+                span.className = 'name-letter';
+                span.style.color = colors[letterIndex % colors.length];
+                span.style.setProperty('--letter-index', String(letterIndex));
+                letterIndex += 1;
+            }
+            element.appendChild(span);
+        });
+        element.classList.add('name-gummy');
+    } else if (NAME_FX_CLASSES[effect]) {
+        const span = document.createElement('span');
+        span.className = `name-fx ${NAME_FX_CLASSES[effect]}`;
+        span.dataset.name = name;
+        span.textContent = name;
+        element.textContent = '';
+        element.appendChild(span);
+    } else if (effect === NAME_EFFECTS.PRISM) {
+        element.classList.add('name-prism');
+    } else if ((effect === NAME_EFFECTS.GRADIENT || effect === NAME_EFFECTS.GLOW) && colors.length > 1) {
+        element.classList.add('name-gradient');
+    } else {
+        element.style.setProperty('--name-solid', colors[0]);
+        element.classList.add('name-solid');
+    }
+}
+
 function updateNameGradient(userData) {
     const styles = userData.display_name_styles;
-    const nameElements = ['coder-name', 'displayName', 'nav-name']
-        .map((id) => document.getElementById(id))
-        .filter(Boolean);
     const rawColors = Array.isArray(styles && styles.colors)
         ? styles.colors.filter((value) => Number.isFinite(value) && value >= 0 && value <= 16777215)
         : [];
-    if (rawColors.length < 2) {
-        nameElements.forEach((element) => element.classList.remove('name-gradient'));
-        return;
+    const colors = rawColors.map((value) => `#${Math.round(value).toString(16).padStart(6, '0')}`);
+    currentNameStyle = { effect: (styles && styles.effect_id) || NAME_EFFECTS.SOLID, colors };
+    const name = userData.global_name || userData.username || '';
+    const root = document.documentElement.style;
+    if (colors.length) {
+        root.setProperty('--name-prism-stops', Array.from({ length: colors.length + 1 }, (_, index) =>
+            `${colors[index % colors.length]} ${((100 * index) / colors.length).toFixed(3)}%`).join(', '));
+        root.setProperty('--name-prism-cycle', `max(${name.length}ch, 38px)`);
+        const palette = nameEffectPalette(colors[0]);
+        root.setProperty('--name-main', palette.main);
+        root.setProperty('--name-light1', palette.light1);
+        root.setProperty('--name-light2', palette.light2);
+        root.setProperty('--name-dark1', palette.dark1);
+        root.setProperty('--name-dark2', palette.dark2);
+        root.setProperty('--name-toon-stroke', palette.toonStroke);
+        root.setProperty('--name-neon-stroke', palette.neonStroke);
+        root.setProperty('--name-gradient', colors.length === 1
+            ? `linear-gradient(to bottom right, ${colors[0]}, ${colors[0]})`
+            : `linear-gradient(to bottom right, ${colors.map((color, index) => `${color} ${10 + (80 * index) / (colors.length - 1)}%`).join(', ')})`);
     }
-    const hexColors = rawColors.map((value) => `#${Math.round(value).toString(16).padStart(6, '0')}`);
-    let stops;
-    if (hexColors.length <= 3) {
-        stops = hexColors.map((hex, index) => `${hex} ${((index / (hexColors.length - 1)) * 100).toFixed(2)}%`);
-    } else {
-        const step = 100 / hexColors.length;
-        const blend = Math.min(14, step * 0.7);
-        stops = [`${hexColors[0]} 0%`];
-        for (let index = 0; index < hexColors.length - 1; index += 1) {
-            const boundary = (index + 1) * step;
-            stops.push(`${hexColors[index]} ${(boundary - blend / 2).toFixed(2)}%`);
-            stops.push(`${hexColors[index + 1]} ${(boundary + blend / 2).toFixed(2)}%`);
-        }
-        stops.push(`${hexColors[hexColors.length - 1]} 100%`);
-    }
-    document.documentElement.style.setProperty('--name-gradient', `linear-gradient(90deg, ${stops.join(', ')})`);
-    nameElements.forEach((element) => element.classList.add('name-gradient'));
+    Object.entries(NAME_EFFECT_MODES).forEach(([id, mode]) => {
+        const element = document.getElementById(id);
+        if (element) applyNameEffect(element, name || element.textContent, mode);
+    });
 }
 
 async function updateProfile(userData) {
@@ -139,10 +306,13 @@ async function updateProfile(userData) {
     }
 
     const displayName = discordUser.global_name || discordUser.username;
-    document.getElementById('displayName').textContent = displayName;
-    document.getElementById('coder-name').textContent = displayName;
-    document.getElementById('nav-name').textContent = displayName;
+    if (discordUser.display_name_styles !== undefined) {
+        updateNameGradient(discordUser);
+    } else {
+        Object.entries(NAME_EFFECT_MODES).forEach(([id, mode]) => applyNameEffect(document.getElementById(id), displayName, mode));
+    }
     document.getElementById('username').textContent = `@${discordUser.username}`;
+    if (discordUser.display_name_styles !== undefined) updateNameFont(discordUser.display_name_styles);
 
     updateStatus(userData.discord_status, userData.activities);
     updateDeviceIcons(userData);

@@ -77,7 +77,18 @@
         <div class="theme-editor-body" id="themeEditorBody">
             <div class="theme-view active" data-view="main" data-title="Theme Editor">
                 <section class="theme-section">
-                    <p class="theme-supporting" id="albumHint" hidden>Colors are following the current song. Turn off Follow album art in Display to use the colors below.</p>
+                    <h3 class="theme-section-title">Colors</h3>
+                    <div class="theme-group">
+                        <label class="theme-group-item theme-list-row">
+                            <span class="material-symbols-outlined theme-list-icon">album</span>
+                            <span class="theme-list-text">
+                                <span class="theme-list-title">Follow album art</span>
+                                <span class="theme-list-subtitle">Theme changes with the current song</span>
+                            </span>
+                            <span class="theme-switch"><input type="checkbox" data-switch="followAlbumArt"><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span></span>
+                        </label>
+                    </div>
+                    <p class="theme-supporting" id="albumHint" hidden>Colors are following the current song. Turn off Follow album art to use the colors below.</p>
                     <div class="theme-tabs" role="tablist">
                         <button class="theme-tab" type="button" role="tab" data-tab="avatar">Avatar colors</button>
                         <button class="theme-tab" type="button" role="tab" data-tab="preset">Basic colors</button>
@@ -91,54 +102,58 @@
                         <div class="theme-swatches" id="presetSwatches"></div>
                     </div>
                     <div class="theme-tab-panel" data-panel="custom">
-                        <div class="theme-seed-row">
-                            <label class="theme-color-well" aria-label="Pick seed color">
-                                <input type="color" id="customSeedPicker">
-                            </label>
-                            <div class="theme-text-field">
-                                <input type="text" id="customSeedHex" maxlength="7" spellcheck="false" autocomplete="off" placeholder=" ">
-                                <label for="customSeedHex">Seed color</label>
+                        <div class="theme-group">
+                            <div class="theme-group-item theme-group-stack">
+                                <div class="theme-seed-row">
+                                    <label class="theme-color-well" aria-label="Pick seed color">
+                                        <input type="color" id="customSeedPicker">
+                                    </label>
+                                    <div class="theme-text-field">
+                                        <input type="text" id="customSeedHex" maxlength="7" spellcheck="false" autocomplete="off" placeholder=" ">
+                                        <label for="customSeedHex">Seed color</label>
+                                    </div>
+                                </div>
+                                <div class="theme-slider" data-slider="hue">
+                                    <div class="theme-slider-head"><span>Hue</span><span id="customHueVal">0</span></div>
+                                    <input type="range" id="customHue" min="0" max="360" step="1" aria-label="Hue">
+                                </div>
+                                <div class="theme-slider" data-slider="chroma">
+                                    <div class="theme-slider-head"><span>Chroma</span><span id="customChromaVal">0</span></div>
+                                    <input type="range" id="customChroma" min="0" max="120" step="1" aria-label="Chroma">
+                                </div>
+                                <div class="theme-slider" data-slider="tone">
+                                    <div class="theme-slider-head"><span>Tone</span><span id="customToneVal">0</span></div>
+                                    <input type="range" id="customTone" min="0" max="100" step="1" aria-label="Tone">
+                                </div>
                             </div>
-                        </div>
-                        <div class="theme-slider" data-slider="hue">
-                            <div class="theme-slider-head"><span>Hue</span><span id="customHueVal">0</span></div>
-                            <input type="range" id="customHue" min="0" max="360" step="1" aria-label="Hue">
-                        </div>
-                        <div class="theme-slider" data-slider="chroma">
-                            <div class="theme-slider-head"><span>Chroma</span><span id="customChromaVal">0</span></div>
-                            <input type="range" id="customChroma" min="0" max="120" step="1" aria-label="Chroma">
-                        </div>
-                        <div class="theme-slider" data-slider="tone">
-                            <div class="theme-slider-head"><span>Tone</span><span id="customToneVal">0</span></div>
-                            <input type="range" id="customTone" min="0" max="100" step="1" aria-label="Tone">
-                        </div>
-                        <div class="theme-override-row">
-                            <span class="material-symbols-outlined theme-list-icon">colorize</span>
-                            <div class="theme-list-text">
-                                <div class="theme-list-title">Exact color</div>
-                                <div class="theme-list-subtitle">Use the chroma and tone as they are for primary</div>
+                            <div class="theme-group-item theme-override-row">
+                                <span class="material-symbols-outlined theme-list-icon">colorize</span>
+                                <div class="theme-list-text">
+                                    <div class="theme-list-title">Exact color</div>
+                                    <div class="theme-list-subtitle">Use the chroma and tone as they are for primary</div>
+                                </div>
+                                <label class="theme-switch"><input type="checkbox" id="exactSeedToggle" aria-label="Use the exact color for primary"><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span></label>
                             </div>
-                            <label class="theme-switch"><input type="checkbox" id="exactSeedToggle" aria-label="Use the exact color for primary"><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span></label>
-                        </div>
-                        <div class="theme-override-row">
-                            <label class="theme-color-well theme-color-well-small" aria-label="Pick secondary color">
-                                <input type="color" id="secondaryOverridePicker">
-                            </label>
-                            <div class="theme-list-text">
-                                <div class="theme-list-title">Secondary color</div>
-                                <div class="theme-list-subtitle" id="secondaryOverrideLabel">Generated from seed</div>
+                            <div class="theme-group-item theme-override-row">
+                                <label class="theme-color-well theme-color-well-small" aria-label="Pick secondary color">
+                                    <input type="color" id="secondaryOverridePicker">
+                                </label>
+                                <div class="theme-list-text">
+                                    <div class="theme-list-title">Secondary color</div>
+                                    <div class="theme-list-subtitle" id="secondaryOverrideLabel">Generated from seed</div>
+                                </div>
+                                <label class="theme-switch"><input type="checkbox" id="secondaryOverrideToggle" aria-label="Override secondary color"><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span></label>
                             </div>
-                            <label class="theme-switch"><input type="checkbox" id="secondaryOverrideToggle" aria-label="Override secondary color"><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span></label>
-                        </div>
-                        <div class="theme-override-row">
-                            <label class="theme-color-well theme-color-well-small" aria-label="Pick tertiary color">
-                                <input type="color" id="tertiaryOverridePicker">
-                            </label>
-                            <div class="theme-list-text">
-                                <div class="theme-list-title">Tertiary color</div>
-                                <div class="theme-list-subtitle" id="tertiaryOverrideLabel">Generated from seed</div>
+                            <div class="theme-group-item theme-override-row">
+                                <label class="theme-color-well theme-color-well-small" aria-label="Pick tertiary color">
+                                    <input type="color" id="tertiaryOverridePicker">
+                                </label>
+                                <div class="theme-list-text">
+                                    <div class="theme-list-title">Tertiary color</div>
+                                    <div class="theme-list-subtitle" id="tertiaryOverrideLabel">Generated from seed</div>
+                                </div>
+                                <label class="theme-switch"><input type="checkbox" id="tertiaryOverrideToggle" aria-label="Override tertiary color"><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span></label>
                             </div>
-                            <label class="theme-switch"><input type="checkbox" id="tertiaryOverrideToggle" aria-label="Override tertiary color"><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span></label>
                         </div>
                     </div>
                 </section>
@@ -150,7 +165,7 @@
                 </section>
 
                 <section class="theme-section">
-                    <h3 class="theme-section-title">Display</h3>
+                    <h3 class="theme-section-title">Appearance</h3>
                     <div class="theme-group">
                         <div class="theme-group-item theme-group-stack">
                             <div class="theme-list-title">Dark theme</div>
@@ -166,6 +181,14 @@
                                 </button>
                             </div>
                         </div>
+                        <label class="theme-group-item theme-list-row" id="pitchBlackRow">
+                            <span class="material-symbols-outlined theme-list-icon">contrast</span>
+                            <span class="theme-list-text">
+                                <span class="theme-list-title">Pitch black</span>
+                                <span class="theme-list-subtitle">Pure black surfaces for AMOLED screens</span>
+                            </span>
+                            <span class="theme-switch"><input type="checkbox" data-switch="pitchBlack"><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span></span>
+                        </label>
                         <div class="theme-group-item theme-group-stack">
                             <div class="theme-list-title">Color contrast</div>
                             <div class="theme-segmented" role="radiogroup" aria-label="Color contrast" data-setting="contrast">
@@ -180,36 +203,28 @@
                                 </button>
                             </div>
                         </div>
-                        <label class="theme-group-item theme-list-row" id="pitchBlackRow">
-                            <span class="material-symbols-outlined theme-list-icon">contrast</span>
-                            <span class="theme-list-text">
-                                <span class="theme-list-title">Pitch black</span>
-                                <span class="theme-list-subtitle">Pure black surfaces for AMOLED screens</span>
-                            </span>
-                            <span class="theme-switch"><input type="checkbox" data-switch="pitchBlack"><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span></span>
-                        </label>
-                        <label class="theme-group-item theme-list-row">
-                            <span class="material-symbols-outlined theme-list-icon">apps</span>
-                            <span class="theme-list-text">
-                                <span class="theme-list-title">Themed icons</span>
-                                <span class="theme-list-subtitle">Tint skills and games icons</span>
-                            </span>
-                            <span class="theme-switch"><input type="checkbox" data-switch="themedIcons"><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span></span>
-                        </label>
-                        <label class="theme-group-item theme-list-row">
-                            <span class="material-symbols-outlined theme-list-icon">album</span>
-                            <span class="theme-list-text">
-                                <span class="theme-list-title">Follow album art</span>
-                                <span class="theme-list-subtitle">Theme changes with the current song</span>
-                            </span>
-                            <span class="theme-switch"><input type="checkbox" data-switch="followAlbumArt"><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span></span>
-                        </label>
                     </div>
                 </section>
 
                 <section class="theme-section">
-                    <h3 class="theme-section-title">Shape</h3>
+                    <h3 class="theme-section-title">Icons &amp; shapes</h3>
                     <div class="theme-group">
+                        <label class="theme-group-item theme-list-row">
+                            <span class="material-symbols-outlined theme-list-icon">apps</span>
+                            <span class="theme-list-text">
+                                <span class="theme-list-title">Themed icons</span>
+                                <span class="theme-list-subtitle">Tint skills, games and project icons</span>
+                            </span>
+                            <span class="theme-switch"><input type="checkbox" data-switch="themedIcons"><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span></span>
+                        </label>
+                        <label class="theme-group-item theme-list-row">
+                            <span class="material-symbols-outlined theme-list-icon">verified</span>
+                            <span class="theme-list-text">
+                                <span class="theme-list-title">Show badges</span>
+                                <span class="theme-list-subtitle">Discord badges on the profile card</span>
+                            </span>
+                            <span class="theme-switch"><input type="checkbox" data-switch="showProfileBadges"><span class="theme-switch-track"><span class="theme-switch-thumb"></span></span></span>
+                        </label>
                         <div class="theme-group-item theme-group-stack">
                             <div class="theme-list-title">Icon shape</div>
                             <div class="theme-shapes" id="iconShapes"></div>
@@ -260,17 +275,28 @@
                         </button>
                         <button class="theme-group-item theme-list-row" id="exportBtn" type="button">
                             <span class="material-symbols-outlined theme-list-icon">upload</span>
-                            <span class="theme-list-text"><span class="theme-list-title">Export theme</span></span>
+                            <span class="theme-list-text">
+                                <span class="theme-list-title">Export theme</span>
+                                <span class="theme-list-subtitle">Save as a file or copy the JSON</span>
+                            </span>
                             <span class="material-symbols-outlined">chevron_right</span>
                         </button>
                         <button class="theme-group-item theme-list-row" id="importBtn" type="button">
                             <span class="material-symbols-outlined theme-list-icon">download</span>
-                            <span class="theme-list-text"><span class="theme-list-title">Import theme</span></span>
+                            <span class="theme-list-text">
+                                <span class="theme-list-title">Import theme</span>
+                                <span class="theme-list-subtitle">Load a file or paste the JSON</span>
+                            </span>
                             <span class="material-symbols-outlined">chevron_right</span>
                         </button>
-                        <button class="theme-group-item theme-list-row" id="resetBtn" type="button">
+                    </div>
+                    <div class="theme-group">
+                        <button class="theme-group-item theme-list-row theme-list-row-danger" id="resetBtn" type="button">
                             <span class="material-symbols-outlined theme-list-icon">restart_alt</span>
-                            <span class="theme-list-text"><span class="theme-list-title">Reset to default</span></span>
+                            <span class="theme-list-text">
+                                <span class="theme-list-title">Reset to default</span>
+                                <span class="theme-list-subtitle">Undo every change in this editor</span>
+                            </span>
                         </button>
                     </div>
                 </section>
@@ -345,9 +371,7 @@
 
     <div class="lyrics-fullscreen" id="lyricsFullscreen" role="dialog" aria-modal="true" aria-label="Lyrics" hidden>
         <div class="lyrics-fs-bg" id="lyricsFsBackdrop" aria-hidden="true">
-            <img class="Front" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
-            <img class="Back" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
-            <img class="BackCenter" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+            <canvas id="lyricsFsCanvas"></canvas>
         </div>
         <button class="theme-icon-btn lyrics-fs-close" id="lyricsFsClose" type="button" aria-label="Close fullscreen lyrics">
             <span class="material-symbols-outlined">close_fullscreen</span>
@@ -554,15 +578,17 @@
         </div>
     </section>
 
-    <script src="js/profile.js"></script>
+<script src="js/profile.js"></script>
+    <script src="js/discord-profile.js"></script>
     <script src="js/activities.js"></script>
     <script src="js/spotify.js"></script>
     <script src="js/presence.js"></script>
-    <script src="js/lyrics.js?v=2"></script>
+    <script src="js/lyrics.js"></script>
     <script src="js/lyrics-fullscreen.js"></script>
-    <script src="js/listen-along.js?v=2"></script>
+    <script src="js/listen-along.js"></script>
     <script src="js/theme-editor.js"></script>
     <script src="js/ui.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/fire-cursor.js"></script>
 </body>
 </html>

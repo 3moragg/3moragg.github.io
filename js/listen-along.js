@@ -1,5 +1,4 @@
-// Put your own Cloudflare Worker URL here (see proxy-worker.js). Keep the ?target= at the end.
-const LISTEN_ALONG_PROXY = 'https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/?target=';
+const LISTEN_ALONG_PROXY = 'https://lyrics.meow67-2a4.workers.dev/?target=';
 const LISTEN_ALONG_VOLUME_KEY = 'listen-along-volume';
 const LISTEN_ALONG_MAX_CANDIDATES = 6;
 const LISTEN_ALONG_DRIFT_SECONDS = 0.75;

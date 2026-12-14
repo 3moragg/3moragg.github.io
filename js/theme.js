@@ -76,6 +76,7 @@ const DEFAULT_THEME_SETTINGS = {
     corners: CORNER_PRESETS.default,
     iconShape: 'circle',
     themedIcons: false,
+    showProfileBadges: false,
     followAlbumArt: false
 };
 
@@ -166,6 +167,7 @@ function normalizeThemeSettings(raw) {
         corners: normalizeCorners(raw.corners || raw.cornerStyle),
         iconShape: pick(raw.iconShape, Object.keys(ICON_SHAPES), defaults.iconShape),
         themedIcons: raw.themedIcons === true,
+        showProfileBadges: raw.showProfileBadges === true,
         followAlbumArt: raw.followAlbumArt === true
     };
 }
@@ -454,10 +456,13 @@ function applyTheme(animate) {
     root.style.setProperty('--app-corner-chip', `${corners.button * 0.4}px`);
     root.style.setProperty('--app-corner-nav', `${corners.nav}px`);
     root.style.setProperty('--app-icon-shape', getIconShapeClip(themeSettings.iconShape));
-    root.style.setProperty('--app-icon-shape-hover', getIconShapeClip(themeSettings.iconShape === 'scallop' ? 'circle' : 'scallop'));
+    const hoverShape = themeSettings.iconShape === 'scallop' ? 'circle' : 'scallop';
+    root.style.setProperty('--app-icon-shape-hover', getIconShapeClip(hoverShape));
+    root.style.setProperty('--app-icon-shape-active', getIconShapeClip(themeSettings.iconShape === 'cookie7' ? 'cookie4' : 'cookie7'));
     root.style.colorScheme = isDark ? 'dark' : 'light';
     root.style.setProperty('--app-color-lyric', isDark ? '#ffffff' : '#000000');
     root.dataset.themedIcons = themeSettings.themedIcons ? 'on' : 'off';
+    root.dataset.profileBadges = themeSettings.showProfileBadges ? 'on' : 'off';
     updateThemedIconFilter(scheme);
     const themeColorMeta = document.querySelector('meta[name="theme-color"]');
     if (themeColorMeta) themeColorMeta.setAttribute('content', currentThemeTokens.surface);

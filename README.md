@@ -32,6 +32,7 @@
 - Spotify now playing, synced lyrics and listen along
 - Theme editor to customize colors, shapes and icons
 - Games and skills sections
+- Full Discord profile card (badges, connections, activities)
 - Responsive design for desktop and mobile
 
 ## Games
@@ -75,4 +76,3 @@
 **special thanks :**
 - Lyrics rendering and animation are based on [Spicy Lyrics](https://github.com/Spikerko/spicy-lyrics) by Spikerko (AGPL-3.0)
 - Spring physics ported from [spr](https://github.com/Fraktality/spr) by Fraktality (MIT)
-

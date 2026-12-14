@@ -34,36 +34,71 @@ function initializeNavigation() {
 
     menuToggle.addEventListener('click', toggleMenu);
 
+    const sections = [...navLinks]
+        .map(link => document.getElementById(link.getAttribute('data-section')))
+        .filter(Boolean);
+    const scrollOffset = 100;
+    let lockedSection = null;
+    let unlockTimer = null;
+    let scrollFrame = null;
+
+    function setActiveSection(id) {
+        navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('data-section') === id);
+        });
+    }
+
+    function updateActiveFromScroll() {
+        scrollFrame = null;
+        if (lockedSection || !sections.length) return;
+        let current = sections[0].id;
+        sections.forEach(section => {
+            if (section.getBoundingClientRect().top <= scrollOffset + 20) current = section.id;
+        });
+        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+        if (atBottom && window.scrollY > 0) current = sections[sections.length - 1].id;
+        setActiveSection(current);
+    }
+
+    function unlockAfterScroll() {
+        clearTimeout(unlockTimer);
+        unlockTimer = setTimeout(() => {
+            lockedSection = null;
+        }, 150);
+    }
+
     navLinks.forEach(link => {
         link.addEventListener('click', function (e) {
             e.preventDefault();
             const targetSection = this.getAttribute('data-section');
+            lockedSection = targetSection;
+            setActiveSection(targetSection);
+            clearTimeout(unlockTimer);
+            unlockTimer = setTimeout(() => {
+                lockedSection = null;
+            }, 1200);
             if (targetSection === 'home') {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } else {
                 const section = document.getElementById(targetSection);
                 if (section) {
-                    const offsetTop = section.offsetTop - 100;
-                    window.scrollTo({ top: offsetTop, behavior: 'smooth' });
+                    const offsetTop = section.getBoundingClientRect().top + window.scrollY - scrollOffset;
+                    window.scrollTo({ top: Math.max(0, offsetTop), behavior: 'smooth' });
                 }
             }
             if (window.innerWidth <= 768) toggleMenu();
         });
     });
 
-    const sectionObserver = new IntersectionObserver(entries => {
-        entries.forEach(entry => {
-            if (!entry.isIntersecting) return;
-            navLinks.forEach(link => {
-                link.classList.toggle('active', link.getAttribute('data-section') === entry.target.id);
-            });
-        });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-
-    navLinks.forEach(link => {
-        const section = document.getElementById(link.getAttribute('data-section'));
-        if (section) sectionObserver.observe(section);
-    });
+    window.addEventListener('scroll', () => {
+        if (lockedSection) {
+            unlockAfterScroll();
+            return;
+        }
+        if (!scrollFrame) scrollFrame = requestAnimationFrame(updateActiveFromScroll);
+    }, { passive: true });
+    window.addEventListener('resize', updateActiveFromScroll);
+    updateActiveFromScroll();
 }
 
 function updateContainerLayout() {
@@ -119,6 +154,31 @@ function initializeRipples() {
     });
 }
 
+function initializeTextareaCursor() {
+    function updateCursor(event, element) {
+        const rect = element.getBoundingClientRect();
+        const corner = 22;
+        const scrollbar = 18;
+        if (event.clientX >= rect.right - corner && event.clientY >= rect.bottom - corner) {
+            element.style.setProperty('cursor', "se-resize", 'important');
+            return;
+        }
+        if (element.scrollHeight > element.clientHeight + 1 && event.clientX >= rect.right - scrollbar) {
+            element.style.setProperty('cursor', "ns-resize", 'important');
+            return;
+        }
+        element.style.setProperty('cursor', "text", 'important');
+    }
+    document.addEventListener('mousemove', function (event) {
+        document.querySelectorAll('.theme-textarea').forEach(function (element) {
+            const rect = element.getBoundingClientRect();
+            if (event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom) {
+                updateCursor(event, element);
+            }
+        });
+    });
+}
+
 function getSafeExternalUrl(url) {
     try {
         const parsed = new URL(url, window.location.href);
@@ -128,17 +188,21 @@ function getSafeExternalUrl(url) {
     }
 }
 
+function initializeGameLinks() {
+    document.querySelectorAll('.games-list li[data-href]').forEach(item => {
+        const open = () => window.open(item.dataset.href, '_blank', 'noopener');
+        item.addEventListener('click', open);
+        item.addEventListener('keydown', event => {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                open();
+            }
+        });
+    });
+}
+
 function updateNavbarScrollState() {
     const navbar = document.querySelector('.navbar');
     if (!navbar) return;
     navbar.classList.toggle('scrolled', window.scrollY > 24);
-}
-
-function initializeGameImages() {
-    document.querySelectorAll('.games-list li[data-img]').forEach(item => {
-        const image = new Image();
-        image.alt = '';
-        image.onload = () => item.querySelector('.game-icon').replaceWith(image);
-        image.src = item.dataset.img;
-    });
 }

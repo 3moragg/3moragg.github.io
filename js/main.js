@@ -26,9 +26,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }, 5000);
 
     initializeThemeEditor();
+    initializeDiscordProfile();
     initializeNavigation();
-    initializeGameImages();
     initializeRipples();
+    initializeGameLinks();
+    initializeTextareaCursor();
     initializeLyricsScroll();
     initializeLyricsHeight();
     initializeLyricsFullscreen();
