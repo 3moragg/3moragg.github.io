@@ -206,6 +206,58 @@ function clearLyricsView() {
     setLyricsCardVisible(false);
 }
 
+function parseLrc(text) {
+    const entries = [];
+    String(text || '').split(/\r?\n/).forEach(raw => {
+        const stamps = [...raw.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+        if (!stamps.length) return;
+        const lineText = cleanLyricsText(raw.replace(/\[[^\]]*\]/g, '')).trim();
+        stamps.forEach(m => entries.push({ time: parseInt(m[1], 10) * 60 + parseFloat(m[2]), text: lineText }));
+    });
+    entries.sort((a, b) => a.time - b.time);
+    return entries
+        .map((entry, i) => ({ Text: entry.text, StartTime: entry.time, EndTime: entries[i + 1] ? entries[i + 1].time : entry.time + 5 }))
+        .filter(line => line.Text);
+}
+
+async function fetchLrclibLyrics(spotifyData, signal) {
+    try {
+        const artist = String(spotifyData.artist || '').split(';')[0].trim();
+        const track = String(spotifyData.song || '').trim();
+        if (!track) return null;
+        const ts = spotifyData.timestamps || {};
+        const duration = ts.end && ts.start ? Math.round((ts.end - ts.start) / 1000) : 0;
+        const base = 'https://lrclib.net/api/';
+        let item = null;
+
+        const exact = await fetch(`${base}get?track_name=${encodeURIComponent(track)}&artist_name=${encodeURIComponent(artist)}${duration ? `&duration=${duration}` : ''}`, { signal });
+        if (exact.ok) item = await exact.json();
+
+        if (!item || (!item.syncedLyrics && !item.plainLyrics)) {
+            const search = await fetch(`${base}search?q=${encodeURIComponent(`${track} ${artist}`.trim())}`, { signal });
+            if (search.ok) {
+                const results = await search.json();
+                const usable = (Array.isArray(results) ? results : []).filter(r => r && (r.syncedLyrics || r.plainLyrics));
+                usable.sort((a, b) => Math.abs((a.duration || 0) - duration) - Math.abs((b.duration || 0) - duration));
+                item = usable[0] || null;
+            }
+        }
+        if (!item) return null;
+
+        if (item.syncedLyrics) {
+            const lines = parseLrc(item.syncedLyrics);
+            if (lines.length) return { Type: 'Line', Content: lines };
+        }
+        if (item.plainLyrics) {
+            const lines = String(item.plainLyrics).split(/\r?\n/).map(l => cleanLyricsText(l).trim()).filter(Boolean);
+            if (lines.length) return { Type: 'Static', Lines: lines };
+        }
+    } catch (error) {
+        console.warn('LRCLIB lyrics failed:', error);
+    }
+    return null;
+}
+
 async function fetchLyrics(spotifyData) {
     const requestId = ++lyricsRequestId;
     clearLyricsView();
@@ -217,9 +269,16 @@ async function fetchLyrics(spotifyData) {
     const timeoutId = setTimeout(() => controller.abort(), 10000);
 
     try {
-        const response = await fetch(`${LYRICS_PROXY_URL}${encodeURIComponent(target)}`, { signal: controller.signal });
-        if (!response.ok) throw new Error(`Lyrics request failed with status ${response.status}`);
-        const data = normalizeLyrics(await response.json());
+        let data = null;
+        try {
+            const response = await fetch(`${LYRICS_PROXY_URL}${encodeURIComponent(target)}`, { signal: controller.signal });
+            if (!response.ok) throw new Error(`Lyrics request failed with status ${response.status}`);
+            data = normalizeLyrics(await response.json());
+        } catch (primaryError) {
+            if (requestId === lyricsRequestId) console.warn('Primary lyrics provider failed, trying LRCLIB:', primaryError);
+        }
+        if (requestId !== lyricsRequestId) return;
+        if (!data) data = await fetchLrclibLyrics(spotifyData, controller.signal);
         if (requestId !== lyricsRequestId) return;
         if (!data) return;
         currentLyricsData = data;
